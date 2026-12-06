@@ -1756,108 +1756,119 @@ with tab4:
             "Evaluation uses a held-out SpamAssassin dataset. "
             "These results do not guarantee performance on modern real-world emails."
         )
-        with tab5:
-        # EMAIL SCREENSHOT SCANNER
-        # ----------------------------------
 
-          st.divider()
+# ----------------------------------
+# TAB 5: SCREENSHOT SCANNER
+# ----------------------------------
+
+with tab5:
+    st.divider()
     st.header("📸 Scan an Email Screenshot")
 
     st.write(
-    "Upload a screenshot of an email to extract "
-    "its text for spam and phishing analysis."
-)
-
-uploaded_image = st.file_uploader(
-    "Choose an email screenshot",
-    type=["png", "jpg", "jpeg"],
-    key="email_screenshot_uploader"
-)
-
-if uploaded_image is not None:
-        # Display uploaded filename clearly
-    st.markdown(
-        f"**📎 Selected file:** `{uploaded_image.name}` "
-        f"· {uploaded_image.size / 1024:.1f} KB"
+        "Upload a screenshot of an email to extract "
+        "its text for spam and phishing analysis."
     )
-    try:
-        uploaded_image.seek(0)
 
-        st.image(
-            uploaded_image,
-            caption="Uploaded email screenshot",
-            use_container_width=True
+    uploaded_image = st.file_uploader(
+        "Choose an email screenshot",
+        type=["png", "jpg", "jpeg"],
+        key="email_screenshot_uploader"
+    )
+
+    if uploaded_image is not None:
+
+        st.markdown(
+            f"**📎 Selected file:** `{uploaded_image.name}` "
+            f"· {uploaded_image.size / 1024:.1f} KB"
         )
 
-        uploaded_image.seek(0)
-        extracted_text = extract_text_from_image(uploaded_image)
+        try:
+            uploaded_image.seek(0)
 
-        if extracted_text:
-            st.success("Text extracted successfully!")
-
-            edited_text = st.text_area(
-                "Extracted Email Text (you can edit this)",
-                value=extracted_text,
-                height=220,
-                key="ocr_extracted_text"
+            st.image(
+                uploaded_image,
+                caption="Uploaded email screenshot",
+                use_container_width=True
             )
 
-            if st.button("🔍 Analyse Screenshot Email"):
-                if edited_text.strip():
-                    scores = compute_scores(edited_text)
-                    # URL Safety Analysis
-                    url_results = analyze_urls(edited_text)
+            uploaded_image.seek(0)
+            extracted_text = extract_text_from_image(uploaded_image)
 
-                    st.markdown("#### 🔗 URL Safety Analysis")
+            if extracted_text:
+                st.success("Text extracted successfully!")
 
-                    if not url_results:
-                        st.write("No URLs detected in this screenshot.")
+                edited_text = st.text_area(
+                    "Extracted Email Text (you can edit this)",
+                    value=extracted_text,
+                    height=220,
+                    key="ocr_extracted_text"
+                )
+
+                if st.button("🔍 Analyse Screenshot Email"):
+
+                    if edited_text.strip():
+                        scores = compute_scores(edited_text)
+
+                        # URL Safety Analysis
+                        url_results = analyze_urls(edited_text)
+
+                        st.markdown("#### 🔗 URL Safety Analysis")
+
+                        if not url_results:
+                            st.write(
+                                "No URLs detected in this screenshot."
+                            )
+                        else:
+                            for item in url_results:
+                                st.write(f"URL: {item['url']}")
+
+                                if item["warnings"]:
+                                    for warning in item["warnings"]:
+                                        st.markdown(f"- ⚠️ {warning}")
+                                else:
+                                    st.markdown(
+                                        "- ✅ No basic warning indicators found. "
+                                        "This does not guarantee the URL is safe."
+                                    )
+
+                        # Classification result
+                        if scores["is_spam"]:
+                            st.error("🚨 SPAM DETECTED")
+                        else:
+                            st.success("✅ LEGITIMATE")
+
+                        confidence = (
+                            scores["spam_prob"]
+                            if scores["is_spam"]
+                            else scores["ham_prob"]
+                        )
+
+                        st.metric(
+                            "Classifier confidence",
+                            f"{confidence:.1%}"
+                        )
+
+                        # Downloadable PNG report
+                        report_image = create_scan_report(
+                            edited_text, scores
+                        )
+
+                        st.download_button(
+                            label="📥 Download PNG Scan Report",
+                            data=report_image,
+                            file_name="SpamShield_Scan_Report.png",
+                            mime="image/png",
+                            use_container_width=True
+                        )
+
                     else:
-                        for item in url_results:
-                            st.write(f"URL: {item['url']}")
+                        st.warning("No text available to analyse.")
 
-                            if item["warnings"]:
-                                for warning in item["warnings"]:
-                                    st.markdown(f"- ⚠️ {warning}")
-                            else:
-                                st.markdown(
-                                    "- ✅ No basic warning indicators found. "
-                                    "This does not guarantee the URL is safe."
-                                )
-                    if scores["is_spam"]:
-                        st.error("🚨 SPAM DETECTED")
-                    else:
-                       st.markdown("<span style='color:#06d6a0; font-weight:800;'>✅ LEGITIMATE</span>", unsafe_allow_html=True)
+            else:
+                st.warning(
+                    "No text detected. Try a clearer screenshot."
+                )
 
-                    confidence = (
-                        scores["spam_prob"]
-                        if scores["is_spam"]
-                        else scores["ham_prob"]
-                    )
-
-                    st.metric(
-                        "Classifier confidence",
-                        f"{confidence:.1%}"
-                    )
-                    
-                    report_image = create_scan_report(
-                        edited_text, scores
-                    )
-
-                    st.download_button(
-                        label="📥 Download PNG Scan Report",
-                        data=report_image,
-                        file_name="SpamShield_Scan_Report.png",
-                        mime="image/png",
-                        use_container_width=True
-                    )
-                else:
-                    st.warning("No text available to analyse.")
-
-        else:
-            st.warning(
-                "No text detected. Try a clearer screenshot."
-            )
-
-    except Exception as e:
-        st.error(f"Could not read the image: {e}")
+        except Exception as e:
+            st.error(f"Could not read the image: {e}")

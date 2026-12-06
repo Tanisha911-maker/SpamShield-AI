@@ -1,5 +1,9 @@
+import shutil
 import streamlit as st
+import pandas as pd
 import re
+import ipaddress
+from urllib.parse import urlparse
 import math
 from collections import Counter
 import pytesseract
@@ -13,12 +17,88 @@ with open(MODEL_PATH, "rb") as model_file:
 from PIL import Image, ImageDraw, ImageFont
 from io import BytesIO
 from datetime import datetime
+
 # Configure Tesseract OCR
+tesseract_executable = shutil.which("tesseract")
+
+if tesseract_executable is None:
+    windows_tesseract = Path(
+        r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+    )
+
+    if windows_tesseract.exists():
+        tesseract_executable = str(windows_tesseract)
+
+if tesseract_executable:
+    pytesseract.pytesseract.tesseract_cmd = tesseract_executable
 pytesseract.pytesseract.tesseract_cmd = (
     r"C:\Program Files\Tesseract-OCR\tesseract.exe"
 )
 
 
+def analyze_urls(email_text):
+    """Check email URLs for common suspicious characteristics."""
+
+    url_pattern = r"https?://[^\s<>\"']+|www\.[^\s<>\"']+"
+
+    found_urls = re.findall(
+        url_pattern, email_text, flags=re.IGNORECASE
+    )
+
+    shorteners = {
+        "bit.ly", "tinyurl.com", "t.co", "goo.gl",
+        "ow.ly", "is.gd", "buff.ly", "cutt.ly",
+        "rebrand.ly"
+    }
+
+    results = []
+
+    for raw_url in found_urls:
+        clean_url = raw_url.rstrip(".,!?;:)]}")
+
+        if clean_url.lower().startswith(("http://", "https://")):
+            parsed_url = clean_url
+        else:
+            parsed_url = "https://" + clean_url
+
+        parsed = urlparse(parsed_url)
+        host = (parsed.hostname or "").lower()
+
+        warnings = []
+
+        if not host:
+            warnings.append("Could not identify the domain")
+        else:
+            if parsed.scheme.lower() == "http":
+                warnings.append("Uses HTTP instead of HTTPS")
+
+            try:
+                ipaddress.ip_address(host.strip("[]"))
+                warnings.append("Uses an IP address instead of a domain")
+            except ValueError:
+                pass
+
+            if any(
+                host == domain or host.endswith("." + domain)
+                for domain in shorteners
+            ):
+                warnings.append("Uses a shortened URL")
+
+            if any(
+                part.startswith("xn--")
+                for part in host.split(".")
+            ):
+                warnings.append("Contains an internationalized domain")
+
+            if parsed.username is not None:
+                warnings.append("Contains username information in URL")
+
+        results.append({
+            "url": clean_url,
+            "warnings": warnings
+        })
+
+    return results
 def extract_text_from_image(uploaded_image):
     """Extract text from an email screenshot."""
     image = Image.open(uploaded_image).convert("RGB")
@@ -30,22 +110,43 @@ def extract_text_from_image(uploaded_image):
 
     return extracted_text.strip()
 
+def load_report_font(size):
+    font_paths = [
+        Path(r"C:\Windows\Fonts\arial.ttf"),
+        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+        Path("/Library/Fonts/Arial.ttf"),
+    ]
 
+    for font_path in font_paths:
+        try:
+            return ImageFont.truetype(str(font_path), size)
+        except OSError:
+            continue
+
+    return ImageFont.load_default()
+def load_report_font(size):
+    font_paths = [
+        Path(r"C:\Windows\Fonts\arial.ttf"),
+        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+        Path("/Library/Fonts/Arial.ttf"),
+    ]
+
+    for font_path in font_paths:
+        try:
+            return ImageFont.truetype(str(font_path), size)
+        except OSError:
+            continue
+
+    return ImageFont.load_default()
 def create_scan_report(email_text, scores):
     width, height = 900, 1050
 
     report = Image.new("RGB", (width, height), "#F4F7FB")
     draw = ImageDraw.Draw(report)
 
-    title_font = ImageFont.truetype(
-        r"C:\Windows\Fonts\arial.ttf", 36
-    )
-    heading_font = ImageFont.truetype(
-        r"C:\Windows\Fonts\arial.ttf", 24
-    )
-    body_font = ImageFont.truetype(
-        r"C:\Windows\Fonts\arial.ttf", 18
-    )
+    title_font = load_report_font(36)
+    heading_font = load_report_font(24)
+    body_font = load_report_font(18)
 
     is_spam = scores["is_spam"]
     result = "SPAM DETECTED" if is_spam else "LEGITIMATE"
@@ -344,15 +445,33 @@ h1, h2, h3, h4, h5 {
 }
 
 /* ── Textarea & button ── */
+/* Streamlit/BaseWeb may apply its own light textarea styles.
+   Use more specific selectors so the email text stays readable. */
+[data-testid="stTextArea"] textarea,
+div[data-baseweb="textarea"] textarea,
 textarea {
-  background: rgba(255,255,255,0.06) !important;
-  border: 1px solid var(--border) !important;
-  color: var(--text) !important;
+  background-color: #17152f !important;
+  background: #17152f !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff !important;
+  border: 1px solid rgba(255,255,255,0.22) !important;
   border-radius: 14px !important;
   font-family: 'DM Sans', sans-serif !important;
+  opacity: 1 !important;
+  color-scheme: dark;
 }
+[data-testid="stTextArea"] textarea::placeholder,
+div[data-baseweb="textarea"] textarea::placeholder,
+textarea::placeholder {
+  color: rgba(255,255,255,0.55) !important;
+  -webkit-text-fill-color: rgba(255,255,255,0.55) !important;
+  opacity: 1 !important;
+}
+[data-testid="stTextArea"] textarea:focus,
+div[data-baseweb="textarea"] textarea:focus,
 textarea:focus {
-  border-color: rgba(247,37,133,0.6) !important;
+  border-color: rgba(247,37,133,0.8) !important;
   box-shadow: 0 0 0 3px rgba(247,37,133,0.12) !important;
 }
 
@@ -428,6 +547,61 @@ textarea:focus {
   color: var(--text) !important;
   border-radius: 10px !important;
 }
+
+/* ── Improve native Streamlit widget contrast ── */
+/* Labels and helper text should remain visible on the dark background. */
+[data-testid="stAppViewContainer"] label,
+[data-testid="stAppViewContainer"] [data-testid="stMarkdownContainer"] p,
+[data-testid="stAppViewContainer"] [data-testid="stCaptionContainer"],
+[data-testid="stAppViewContainer"] [data-testid="stFileUploader"] small {
+  color: var(--text) !important;
+}
+
+/* Email screenshot upload area */
+[data-testid="stFileUploaderDropzone"] {
+  background: rgba(255,255,255,0.06) !important;
+  border: 1px dashed rgba(255,255,255,0.32) !important;
+  border-radius: 12px !important;
+}
+[data-testid="stFileUploaderDropzone"] * {
+  color: var(--text) !important;
+}
+[data-testid="stFileUploaderDropzone"] button {
+  background: rgba(67,97,238,0.22) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255,255,255,0.28) !important;
+  border-radius: 9px !important;
+}
+[data-testid="stFileUploaderDropzone"] button * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* Download button: prevent white-on-white text. */
+[data-testid="stDownloadButton"] button {
+  background: linear-gradient(135deg, #f72585 0%, #7209b7 50%, #4361ee 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 12px !important;
+}
+[data-testid="stDownloadButton"] button,
+[data-testid="stDownloadButton"] button * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* Metric text (including the OCR classifier confidence). */
+[data-testid="stMetricLabel"],
+[data-testid="stMetricLabel"] *,
+[data-testid="stMetricValue"],
+[data-testid="stMetricValue"] *,
+[data-testid="stMetricDelta"] {
+  color: var(--text) !important;
+  -webkit-text-fill-color: var(--text) !important;
+}
+[data-testid="stMetricLabel"] {
+  opacity: 1 !important;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -468,7 +642,41 @@ def tokenize(text: str) -> list[str]:
     return text.split()
 
 
-   
+def explain_prediction(text: str, top_n: int = 5) -> dict:
+    vectorizer = ML_MODEL.named_steps["tfidf"]
+    classifier = ML_MODEL.named_steps["classifier"]
+
+    vector = vectorizer.transform([text]).tocsr()
+    feature_names = vectorizer.get_feature_names_out()
+    coefficients = classifier.coef_[0]
+
+    classes = list(classifier.classes_)
+
+    if len(classes) != 2 or "spam" not in classes:
+        return {"spam_terms": [], "ham_terms": []}
+
+    if classes[1] != "spam":
+        coefficients = -coefficients
+
+    spam_terms = []
+    ham_terms = []
+
+    for index, value in zip(vector.indices, vector.data):
+        contribution = float(value * coefficients[index])
+        word = feature_names[index]
+
+        if contribution > 0:
+            spam_terms.append((word, contribution))
+        elif contribution < 0:
+            ham_terms.append((word, abs(contribution)))
+
+    spam_terms.sort(key=lambda x: x[1], reverse=True)
+    ham_terms.sort(key=lambda x: x[1], reverse=True)
+
+    return {
+        "spam_terms": [word for word, _ in spam_terms[:top_n]],
+        "ham_terms": [word for word, _ in ham_terms[:top_n]]
+    } 
 def compute_scores(text: str) -> dict:
     text_lower = text.lower()
     tokens = tokenize(text)
@@ -603,8 +811,12 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # Tabs
-tab1, tab2, tab3 = st.tabs(["🔍 Classifier", "📜 History", "📚 How It Works"])
-
+tab1, tab2, tab3, tab4 = st.tabs([
+    "🔍 Classifier",
+    "📜 History",
+    "📚 How It Works",
+    "📊 Model Performance"
+])
 # ────────── TAB 1: CLASSIFIER ──────────
 with tab1:
     col_left, col_right = st.columns([1.1, 0.9], gap="large")
@@ -666,6 +878,25 @@ with tab1:
     with col_right:
         if analyse_btn and email_text.strip():
             scores = compute_scores(email_text)
+                        # URL Safety Analysis
+            url_results = analyze_urls(email_text)
+
+            st.markdown("#### 🔗 URL Safety Analysis")
+
+            if not url_results:
+                st.write("No URLs detected in this email.")
+            else:
+                for item in url_results:
+                    st.write(f"URL: {item['url']}")
+
+                    if item["warnings"]:
+                        for warning in item["warnings"]:
+                            st.markdown(f"- ⚠️ {warning}")
+                    else:
+                        st.markdown(
+                            "- ✅ No basic warning indicators found. "
+                            "This does not guarantee the URL is safe."
+                        )
 
             # Save to history
             st.session_state.history.insert(0, {
@@ -682,7 +913,7 @@ with tab1:
                 st.markdown(f"""
                 <div class='result-spam'>
                   <div class='result-label'>🚨 SPAM DETECTED</div>
-                  <div class='result-desc'>This email shows strong spam characteristics</div>
+                  <div class='result-desc'>{'High model confidence' if scores['spam_prob'] >= 0.80 else 'Moderate model confidence' if scores['spam_prob'] >= 0.65 else 'Borderline result — verify the sender and links manually'}</div>
                 </div>
                 """, unsafe_allow_html=True)
             else:
@@ -695,7 +926,26 @@ with tab1:
 
             st.markdown("<div class='gradient-divider'></div>",
                         unsafe_allow_html=True)
+            # Explainable AI
+            explanation = explain_prediction(email_text)
 
+            st.markdown("#### 🧠 Why did SpamShield make this prediction?")
+
+            explain_col1, explain_col2 = st.columns(2)
+
+            with explain_col1:
+                st.markdown("**🚨 Words pushing toward SPAM**")
+                if explanation["spam_terms"]:
+                    st.write(", ".join(explanation["spam_terms"]))
+                else:
+                    st.caption("No strong spam indicators found.")
+
+            with explain_col2:
+                st.markdown("**🟢 Words pushing toward HAM**")
+                if explanation["ham_terms"]:
+                    st.write(", ".join(explanation["ham_terms"]))
+                else:
+                    st.caption("No strong legitimate indicators found.")
             # Confidence bars
             st.markdown("#### 📊 Confidence Scores")
             spam_pct = scores["spam_prob"] * 100
@@ -874,6 +1124,126 @@ The trained model was evaluated on unseen test emails and achieved
 # ----------------------------------
 
 # ----------------------------------
+# ────────── TAB 4: MODEL PERFORMANCE ──────────
+
+with tab4:
+    st.markdown("### 📊 Model Performance Dashboard")
+
+    st.caption(
+        "Performance comparison using the same 653-email test dataset."
+    )
+
+    original_path = Path(__file__).parent / "confusion_matrix_unbalanced.csv"
+    balanced_path = Path(__file__).parent / "confusion_matrix.csv"
+
+    if not original_path.exists() or not balanced_path.exists():
+        st.warning("Model evaluation files are missing. Please train and evaluate both models first.")
+
+    else:
+        original_cm = pd.read_csv(original_path, index_col=0)
+        balanced_cm = pd.read_csv(balanced_path, index_col=0)
+
+        def calculate_metrics(cm):
+
+            tn = int(cm.loc["Actual_Ham", "Predicted_Ham"])
+            fp = int(cm.loc["Actual_Ham", "Predicted_Spam"])
+            fn = int(cm.loc["Actual_Spam", "Predicted_Ham"])
+            tp = int(cm.loc["Actual_Spam", "Predicted_Spam"])
+
+            total = tn + fp + fn + tp
+
+            accuracy = (tp + tn) / total if total else 0
+            precision = tp / (tp + fp) if (tp + fp) else 0
+            recall = tp / (tp + fn) if (tp + fn) else 0
+
+            f1 = (
+                2 * precision * recall / (precision + recall)
+                if (precision + recall) else 0
+            )
+
+            return {
+                "accuracy": accuracy,
+                "precision": precision,
+                "recall": recall,
+                "f1": f1,
+                "fp": fp,
+                "fn": fn
+            }
+
+        old = calculate_metrics(original_cm)
+        new = calculate_metrics(balanced_cm)
+
+        st.markdown("#### 🏆 Balanced Model Performance")
+
+        c1, c2, c3, c4 = st.columns(4)
+
+        c1.metric("Accuracy", f"{new['accuracy']:.2%}")
+        c2.metric("Spam Precision", f"{new['precision']:.2%}")
+        c3.metric("Spam Recall", f"{new['recall']:.2%}")
+        c4.metric("Spam F1-Score", f"{new['f1']:.2%}")
+
+        st.divider()
+
+        st.markdown("#### ⚖️ Original vs Balanced Model")
+
+        comparison = pd.DataFrame({
+            "Original Model": [
+                f"{old['accuracy']:.2%}",
+                f"{old['precision']:.2%}",
+                f"{old['recall']:.2%}",
+                f"{old['f1']:.2%}",
+                old["fp"],
+                old["fn"]
+            ],
+            "Balanced Model": [
+                f"{new['accuracy']:.2%}",
+                f"{new['precision']:.2%}",
+                f"{new['recall']:.2%}",
+                f"{new['f1']:.2%}",
+                new["fp"],
+                new["fn"]
+            ]
+        }, index=[
+            "Accuracy",
+            "Spam Precision",
+            "Spam Recall",
+            "Spam F1-Score",
+            "False Positives",
+            "False Negatives"
+        ])
+
+        st.dataframe(comparison, use_container_width=True)
+
+        st.divider()
+
+        st.markdown("#### 🔍 Confusion Matrix")
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            st.markdown("**Original Model**")
+            st.dataframe(original_cm, use_container_width=True)
+
+        with col2:
+            st.markdown("**Balanced Model**")
+            st.dataframe(balanced_cm, use_container_width=True)
+
+        st.divider()
+
+        st.markdown("#### 💡 Model Improvement Insights")
+
+        st.success(
+            f"Missed spam emails reduced from {old['fn']} to {new['fn']}."
+        )
+
+        st.info(
+            f"False positives changed from {old['fp']} to {new['fp']}."
+        )
+
+        st.caption(
+            "Evaluation uses a held-out SpamAssassin dataset. "
+            "These results do not guarantee performance on modern real-world emails."
+        )
 # EMAIL SCREENSHOT SCANNER
 # ----------------------------------
 
@@ -917,11 +1287,29 @@ if uploaded_image is not None:
             if st.button("🔍 Analyse Screenshot Email"):
                 if edited_text.strip():
                     scores = compute_scores(edited_text)
+                    # URL Safety Analysis
+                    url_results = analyze_urls(edited_text)
 
+                    st.markdown("#### 🔗 URL Safety Analysis")
+
+                    if not url_results:
+                        st.write("No URLs detected in this screenshot.")
+                    else:
+                        for item in url_results:
+                            st.write(f"URL: {item['url']}")
+
+                            if item["warnings"]:
+                                for warning in item["warnings"]:
+                                    st.markdown(f"- ⚠️ {warning}")
+                            else:
+                                st.markdown(
+                                    "- ✅ No basic warning indicators found. "
+                                    "This does not guarantee the URL is safe."
+                                )
                     if scores["is_spam"]:
                         st.error("🚨 SPAM DETECTED")
                     else:
-                        st.success("✅ LEGITIMATE")
+                       st.markdown("<span style='color:#06d6a0; font-weight:800;'>✅ LEGITIMATE</span>", unsafe_allow_html=True)
 
                     confidence = (
                         scores["spam_prob"]

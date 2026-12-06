@@ -1,23 +1,47 @@
 # Python
 __pycache__/
-*.pyc
+*.py[cod]
 
-# Dataset
+# Virtual environments and secrets
+.venv/
+venv/
+.env
+.streamlit/secrets.toml
+
+# Raw datasets
 easy_ham/
 hard_ham/
 spam_2/
+*.tar.bz2
+*.tar.gz
+*.zip
+
+# Training data
 emails_train.csv
 emails_test.csv
+misclassified_emails*.csv
 
-# Trained model
+# Model backups (keep the final spamshield_model.pkl)
+spamshield_model_*.pkl
 
-
-# Local/test files
-test_model.py
-check_thresholds.py
-
-# Streamlit
-.streamlit/secrets.toml
-
-# Backup / temporary files
+# Old application versions
+app copy.py
+app_old.py
+app_v1_backup.py
+app_before_url_feature.py
 app_backup.py
+
+# Temporary files
+*.tmp
+*.log
+command.txt
+train
+__pycache__/
+
+# Personal screenshots and duplicate previews
+Screenshot 2026-12-03 103611.png
+spamshield-preview (1).png
+
+# Temporary documentation files
+SpamShield_AI_gitignore.txt 
+SpamShield-AI (1) (1) 2.pdf

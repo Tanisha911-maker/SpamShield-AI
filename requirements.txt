@@ -1,5 +1,6 @@
-streamlit
-pandas
-scikit-learn
-pytesseract
-Pillow
+streamlit==1.68.0
+pandas==3.1.2
+scikit-learn==1.9.1
+numpy==2.5.5
+pytesseract==0.3.13
+Pillow==13.0.0

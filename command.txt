@@ -1,2 +1,0 @@
-cd "C:\Users\Admin\OneDrive\Desktop\Spam Email Classifier\Spam Email Classifier"
-streamlit run app.py

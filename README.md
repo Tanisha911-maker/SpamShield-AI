@@ -1,174 +1,316 @@
-# SpamShield AI
+# 🛡️ SpamShield AI
 
-SpamShield AI is an educational email-screening prototype built with **Python, Streamlit, scikit-learn, and Tesseract OCR**. It classifies pasted email text, extracts text from email screenshots, highlights selected URL warning signs, and shows model-oriented explanations and evaluation results.
+### Explainable Email Screening & URL Risk Analysis
 
-> **Important:** SpamShield AI is a learning project, not a production email-security product. A `LEGITIMATE` prediction does not verify that an email or link is safe. Do not use it as the sole basis for security decisions.
+[![SpamShield AI - Automated Tests](https://github.com/Tanisha911-maker/SpamShield-AI/actions/workflows/python-tests.yml/badge.svg)](https://github.com/Tanisha911-maker/SpamShield-AI/actions/workflows/python-tests.yml)
 
-## Features
+SpamShield AI is an educational email-security application built with **Python, Streamlit, Machine Learning, NLP and Tesseract OCR**.
 
-- **Email classification:** TF-IDF text features and a Logistic Regression classifier.
-- **Screenshot scanning:** OCR extraction using Tesseract.
-- **URL indicators:** Heuristic checks for HTTP URLs, known URL shorteners, IP-address hosts, internationalized/punycode host labels, and URL user-information fields.
-- **Model explanations:** Shows words whose learned Logistic Regression coefficients push the current message toward the spam or ham class.
-- **Scan history:** Keeps a session-level history in the Streamlit app.
-- **Scan report:** Generates a downloadable PNG report for screenshot scans.
-- **Model Performance tab:** Compares the original and class-weight-balanced model using saved confusion matrices.
+It helps analyse suspicious emails through machine-learning classification, screenshot text extraction, URL warning indicators and email-header inspection.
 
-URL checks are heuristic only. The app does not visit links, follow redirects, query threat-intelligence services, verify sender identity, or prove that a URL is malicious or safe. Likewise, the explanation terms describe model associations; they are not causal explanations or security rules.
+> **Important:** SpamShield AI is an educational prototype, not a production email-security product. A `LEGITIMATE` prediction does not prove that an email, sender or URL is safe.
 
-## Technology
+---
 
-- Python
-- Streamlit
-- pandas
-- scikit-learn
-- TF-IDF Vectorizer
-- Logistic Regression
-- Tesseract OCR (`pytesseract`)
-- Pillow
+## ✨ Features
 
-## Model and evaluation
+### 1. Email Spam Classification
+- Classifies email text as Spam or Legitimate (Ham).
+- Uses TF-IDF text features and Logistic Regression.
+- Displays classification confidence scores.
+- Provides model-based explanations of influential words.
+- Includes built-in sample spam and legitimate emails.
 
-The training data was prepared from the **Apache SpamAssassin Public Corpus** archives `20050311_spam_2`, `20030228_easy_ham`, and `20030228_hard_ham`. The project parser extracted readable plain-text email content, removed empty records and exact duplicate text, and produced the following dataset:
+### 2. Screenshot Email Scanner
+- Upload email screenshots in PNG, JPG and JPEG formats.
+- Extract text using Tesseract OCR.
+- Edit extracted text before analysis.
+- Analyse extracted email content.
+- Review URL warning indicators.
+- Download a PNG scan report.
 
-| Dataset | Spam | Legitimate (ham) | Total |
+### 3. Email Header Analyzer
+- Upload `.eml` email files (maximum 5 MB).
+- Extract From, Reply-To, Return-Path and Subject.
+- Display Date and Message-ID.
+- Identify differences between From and Reply-To addresses.
+- Inspect Received routing headers.
+- Display reported SPF, DKIM and DMARC authentication results.
+- Inspect whether a DKIM-Signature header is present.
+
+Authentication results are extracted from the uploaded headers. They are not independently verified cryptographic or DNS authentication results.
+
+### 4. URL Safety Indicators
+Checks selected characteristics of URLs found in email text:
+- HTTP instead of HTTPS.
+- Known URL shorteners.
+- IP-address-based hosts.
+- Internationalised or punycode domains.
+- Username information embedded in URLs.
+
+These are heuristic indicators, not a complete phishing or malware detection service.
+
+### 5. Explainable AI
+Displays words associated with the model's Spam and Ham predictions using learned Logistic Regression coefficients.
+
+### 6. Scan History
+Maintains a session-level history of analysed emails during the active application session.
+
+### 7. Model Performance Dashboard
+Compares the original Logistic Regression model and the class-weight-balanced configuration using saved confusion matrices and evaluation metrics.
+
+---
+
+## 🧰 Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Application development |
+| Streamlit | Interactive web interface |
+| Scikit-learn | Machine learning |
+| TF-IDF | Text feature extraction |
+| Logistic Regression | Email classification |
+| pandas | Data processing |
+| Tesseract OCR | Screenshot text extraction |
+| pytesseract | Python OCR integration |
+| Pillow | Image processing and PNG reports |
+| Pytest | Automated testing |
+| GitHub Actions | Continuous integration |
+| Git & GitHub | Version control |
+
+The Email Header Analyzer uses Python's built-in email parsing libraries.
+
+---
+
+## 🏗️ Project Architecture
+
+```mermaid
+flowchart TD
+    A[User Input] --> B[SpamShield AI]
+    B --> C[Email Text Classifier]
+    B --> D[Screenshot OCR]
+    B --> E[Email Header Analyzer]
+    C --> F[TF-IDF + Logistic Regression]
+    D --> G[Extracted and Editable Text]
+    G --> F
+    E --> H[.eml Header Parser]
+    F --> I[Spam / Ham Prediction]
+    H --> J[Header and Authentication Results]
+    I --> K[Analysis Report]
+    J --> K
+```
+
+---
+
+## 📊 Model Training & Evaluation
+
+The model was trained using prepared email data from the **Apache SpamAssassin Public Corpus**.
+
+### Dataset summary
+
+| Dataset | Spam | Legitimate | Total |
 |---|---:|---:|---:|
 | Prepared dataset | 670 | 2,592 | 3,262 |
-| Training split (80%) | — | — | 2,609 |
-| Test split (20%) | 134 | 519 | 653 |
+| Training split | — | — | 2,609 |
+| Test split | 134 | 519 | 653 |
 
-The split is stratified and uses `random_state=42` in `train_model.py`.
+The data split was stratified, using `random_state=42`.
 
-### Original vs. class-weight-balanced model
+### Original vs Balanced Model
 
-Both configurations were evaluated against the same 653-email test split. The balanced configuration used `class_weight="balanced"` in Logistic Regression.
-
-| Metric | Original model | Balanced model |
+| Metric | Original Model | Balanced Model |
 |---|---:|---:|
-| Accuracy | 96.48% | **97.40%** |
-| Spam precision | 99.12% | 92.70% |
-| Spam recall | 83.58% | **94.78%** |
-| Spam F1-score | 90.69% | **93.73%** |
-| False positives (ham flagged as spam) | 1 | 10 |
-| False negatives (spam missed as ham) | 22 | 7 |
+| Accuracy | 96.48% | 97.40% |
+| Spam Precision | 99.12% | 92.70% |
+| Spam Recall | 83.58% | 94.78% |
+| Spam F1-Score | 90.69% | 93.73% |
+| False Positives | 1 | 10 |
+| False Negatives | 22 | 7 |
 
-Balanced-model confusion matrix:
+The balanced configuration uses `class_weight="balanced"` in Logistic Regression.
 
-| Actual / Predicted | Ham | Spam |
-|---|---:|---:|
-| Ham | 509 | 10 |
-| Spam | 7 | 127 |
+**Evaluation limitation:** Both configurations were compared using the same 653-email held-out split, which was also used to select the balanced configuration. These are development results, not a final independent estimate of generalisation. A new untouched test set is needed for a stronger final performance claim.
 
-**Evaluation caveat:** The same held-out split was used to compare configurations and choose the balanced model. These figures are therefore development/evaluation results, not a final independent estimate of generalisation. Before making strong performance claims, evaluate the chosen configuration once on a new untouched test set. Results on this older corpus may not represent performance on modern phishing or spam campaigns.
+---
 
-## Project structure
-
-The repository should contain the app, model, scripts, requirements, documentation, preview image, and the two small confusion-matrix CSV files used by the dashboard. A typical layout is:
+## 📁 Project Structure
 
 ```text
 SpamShield-AI/
+│
+├── .github/
+│   └── workflows/
+│       └── python-tests.yml
+│
+├── tests/
+│   └── test_email_parser.py
+│
 ├── app.py
+├── email_parser.py
 ├── spamshield_model.pkl
+│
 ├── train_model.py
 ├── train_ml_model.py
-├── requirements.txt
+│
 ├── confusion_matrix.csv
 ├── confusion_matrix_unbalanced.csv
+│
 ├── spamshield-preview.png
+├── requirements.txt
 ├── README.md
 └── .gitignore
 ```
 
-Do **not** commit raw email archives, extracted email folders, training/test CSVs containing email text, `misclassified_emails.csv`, local backups, or personal data.
+---
 
-## Setup
+## 🚀 Installation & Setup
 
 ### 1. Clone the repository
 
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+git clone https://github.com/Tanisha911-maker/SpamShield-AI.git
+
 cd SpamShield-AI
 ```
 
-### 2. Create and activate a virtual environment
+### 2. Create a virtual environment
 
-Windows PowerShell:
+**Windows PowerShell**
 
 ```powershell
 python -m venv .venv
+
 .\.venv\Scripts\Activate.ps1
 ```
 
-macOS / Linux:
+**macOS / Linux**
 
 ```bash
 python3 -m venv .venv
+
 source .venv/bin/activate
 ```
 
-### 3. Install Python dependencies
+### 3. Install application dependencies
 
 ```bash
 python -m pip install --upgrade pip
-pip install -r requirements.txt
+
+python -m pip install -r requirements.txt
 ```
 
-### 4. Install Tesseract OCR separately
+### 4. Install Tesseract OCR
 
-`pytesseract` is a Python wrapper; the Tesseract OCR executable must also be installed on the computer and available on the system `PATH` (or configured in `app.py`). After installation, verify it from a terminal:
+Tesseract must be installed separately because `pytesseract` is a Python wrapper, not the OCR executable itself.
 
-```bash
+Verify the installation:
+
+```powershell
 tesseract --version
 ```
 
-### 5. Run the app
+Make sure Tesseract is available through your system PATH or configure its executable location in `app.py`.
+
+### 5. Run the application
 
 ```bash
 python -m streamlit run app.py
 ```
 
-The app loads `spamshield_model.pkl` from the project directory. Keep the model file alongside `app.py`.
+Open the local Streamlit URL displayed in the terminal.
 
-## Rebuild the model (optional)
+The application requires `spamshield_model.pkl` and the confusion-matrix CSV files to be available in the project directory.
 
-Model training requires the SpamAssassin corpus files. Download the three archives from the SpamAssassin public corpus archive and extract their contents into these folders inside the project directory:
+---
 
-```text
-spam_2/
-easy_ham/
-hard_ham/
-```
+## 🧪 Automated Testing
 
-Then run:
+SpamShield AI uses Pytest to test its email-header parsing functionality.
+
+### Install Pytest
 
 ```bash
-python train_model.py
-python train_ml_model.py
+python -m pip install pytest
 ```
 
-`train_model.py` creates `emails_train.csv` and `emails_test.csv`. `train_ml_model.py` trains and evaluates the classifier, saves `spamshield_model.pkl`, and writes evaluation outputs. These CSV files contain email text and should remain local; do not commit them to a public repository.
+### Run the test suite
 
-The Model Performance tab also expects `confusion_matrix_unbalanced.csv` (the saved original-model matrix) and `confusion_matrix.csv` (the current balanced-model matrix) in the project directory. If you retrain, preserve/recreate the original comparison matrix deliberately rather than overwriting it unintentionally.
+```bash
+python -m pytest tests/ -v
+```
 
-## Limitations and responsible use
+### Current test coverage
 
-- The SpamAssassin corpus is an older dataset; email language and attack patterns change over time.
-- The class distribution is imbalanced, and the model's false-positive/false-negative trade-off depends on the training data and threshold.
-- OCR may misread text in low-resolution, cropped, stylised, or multilingual screenshots.
-- URL heuristics can flag benign URLs and miss malicious URLs. HTTPS does not guarantee trustworthiness.
-- The classifier's probability-like scores are model outputs, not verified or necessarily calibrated risk probabilities.
-- Do not paste confidential, personal, or sensitive emails into a public demo.
-- Do not treat a `LEGITIMATE` label as proof that an email, sender, attachment, or URL is safe.
+The Email Header Analyzer has eight automated test cases:
 
-## Future improvements
+1. Valid email header parsing.
+2. Sender and Reply-To mismatch detection.
+3. Missing authentication headers.
+4. Missing Reply-To address.
+5. Empty email rejection.
+6. Oversized email rejection.
+7. Malformed email handling.
+8. Invalid input type handling.
 
-- Evaluate on a fresh, untouched test dataset and more recent spam/phishing samples.
-- Add threshold tuning based on a documented precision/recall objective.
-- Improve multilingual and HTML-email processing.
-- Add stronger domain and sender reputation checks using trusted threat-intelligence services.
-- Add automated tests and deployment configuration.
-- Move from the Streamlit prototype to a React frontend with a Python API as a separate development phase.
+The current test suite validates the email parser; it does not represent full end-to-end testing of the Streamlit application, OCR or machine-learning model.
 
-## License
+---
 
-Add a license file before publishing the repository. Confirm the licensing terms of the dataset and any third-party assets you include. Do not assume that the source corpus grants rights to redistribute every message or attachment in your own repository.
+## ⚙️ Continuous Integration — GitHub Actions
+
+GitHub Actions automatically runs the testing workflow when code is pushed to `main` or a pull request targets `main`.
+
+The workflow:
+1. Checks out the repository.
+2. Sets up Python 3.13.
+3. Installs Pytest.
+4. Checks Python syntax.
+5. Runs the automated test suite.
+
+[View GitHub Actions workflow](https://github.com/Tanisha911-maker/SpamShield-AI/actions)
+
+---
+
+## ⚠️ Limitations & Responsible Use
+
+- This is an educational prototype, not a production security solution.
+- The SpamAssassin dataset is older and may not represent modern phishing campaigns.
+- Model outputs are not necessarily calibrated probabilities.
+- URL checks use heuristics and do not visit links or query external threat-intelligence services.
+- HTTPS does not guarantee a URL is trustworthy.
+- OCR accuracy depends on screenshot quality and language.
+- Email authentication results are read from uploaded headers and are not independently verified.
+- Email headers may contain forged or untrusted information.
+- A legitimate classification is not proof of safety.
+- Avoid uploading confidential or sensitive email content to public demonstrations.
+
+---
+
+## 🔮 Future Improvements
+
+- Evaluate the model on a new untouched dataset.
+- Implement threshold tuning and probability calibration.
+- Add deeper email authentication verification.
+- Introduce advanced URL threat-intelligence integration.
+- Improve HTML email and multilingual text processing.
+- Expand automated testing to cover the full application.
+- Deploy the application as a publicly accessible web demo.
+- Explore a React frontend with a Python API backend.
+
+---
+
+## 👩‍💻 Developer
+
+**Developed by Tanisha Pardhi**
+
+SpamShield AI is developed as an ongoing learning and portfolio project focused on Machine Learning, NLP, cybersecurity fundamentals and software engineering.
+
+---
+
+## 📄 License
+
+No licence file is currently included. Add an appropriate licence after confirming the rights associated with the project code, datasets and third-party assets.
+
+---
+
+⭐ If you find this educational project useful, consider starring the repository.

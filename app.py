@@ -30,10 +30,7 @@ if tesseract_executable is None:
         tesseract_executable = str(windows_tesseract)
 
 if tesseract_executable:
-    pytesseract.pytesseract.tesseract_cmd = tesseract_executable
-pytesseract.pytesseract.tesseract_cmd = (
-    r"C:\Program Files\Tesseract-OCR\tesseract.exe"
-)
+ pytesseract.pytesseract.tesseract_cmd = tesseract_executable
 
 
 def analyze_urls(email_text):
@@ -124,20 +121,7 @@ def load_report_font(size):
             continue
 
     return ImageFont.load_default()
-def load_report_font(size):
-    font_paths = [
-        Path(r"C:\Windows\Fonts\arial.ttf"),
-        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
-        Path("/Library/Fonts/Arial.ttf"),
-    ]
 
-    for font_path in font_paths:
-        try:
-            return ImageFont.truetype(str(font_path), size)
-        except OSError:
-            continue
-
-    return ImageFont.load_default()
 def create_scan_report(email_text, scores):
     width, height = 900, 1050
 
@@ -602,6 +586,534 @@ textarea:focus {
 [data-testid="stMetricLabel"] {
   opacity: 1 !important;
 }
+/* FIX 2: Hide default uploader file chip */
+
+.stFileUploaderFile {
+    display: none !important;
+}
+
+[data-testid="stFileUploaderPagination"] {
+    display: none !important;
+}/* Fix uploaded filename visibility */
+[data-testid="stFileChip"] [data-testid="stFileChipName"] {
+    color: #172033 !important;
+    -webkit-text-fill-color: #172033 !important;
+    opacity: 1 !important;
+    font-weight: 600 !important;
+}
+
+/* ==========================================
+   SPAMSHIELD AI — PREMIUM SECURITY THEME
+   ========================================== */
+
+:root {
+    --ss-navy: #0B1F33;
+    --ss-teal: #0F766E;
+    --ss-teal-dark: #115E59;
+    --ss-page: #F4F7FB;
+    --ss-white: #FFFFFF;
+    --ss-ink: #172B4D;
+    --ss-muted: #64748B;
+    --ss-border: #E2E8F0;
+    --ss-red: #B42318;
+    --ss-red-bg: #FEF3F2;
+    --ss-green: #027A48;
+    --ss-green-bg: #ECFDF3;
+}
+
+/* Main application background */
+
+html,
+body,
+.stApp,
+[data-testid="stAppViewContainer"] {
+    background: var(--ss-page) !important;
+    color: var(--ss-ink) !important;
+    font-family: Inter, "Segoe UI", sans-serif !important;
+}
+
+[data-testid="stMain"] {
+    background: var(--ss-page) !important;
+}
+
+[data-testid="stMainBlockContainer"] {
+    max-width: 1440px;
+    padding-top: 2rem !important;
+    padding-bottom: 3rem !important;
+}
+
+/* Global typography */
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--ss-navy) !important;
+    font-family: Inter, "Segoe UI", sans-serif !important;
+    letter-spacing: -0.025em !important;
+}
+
+[data-testid="stMarkdownContainer"] p,
+[data-testid="stCaptionContainer"] {
+    color: var(--ss-muted) !important;
+}
+
+/* Hero section */
+
+.hero-title {
+    color: var(--ss-navy) !important;
+    background: none !important;
+    -webkit-text-fill-color: var(--ss-navy) !important;
+    font-family: Inter, "Segoe UI", sans-serif !important;
+    font-size: 2.7rem !important;
+    font-weight: 800 !important;
+    line-height: 1.2 !important;
+    margin-bottom: 0.5rem !important;
+}
+
+.hero-sub {
+    color: var(--ss-muted) !important;
+    font-size: 1rem !important;
+    font-weight: 400 !important;
+    letter-spacing: 0 !important;
+}
+
+/* Sidebar */
+
+[data-testid="stSidebar"] {
+    background: var(--ss-navy) !important;
+    border-right: 1px solid #19364D !important;
+}
+
+[data-testid="stSidebar"] * {
+    color: #E8F0F7 !important;
+}
+
+[data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] h3 {
+    color: #FFFFFF !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stMetricValue"] {
+    color: #FFFFFF !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] {
+    color: #E8F0F7 !important;
+}
+
+/* Sidebar brand: remove old gradient text */
+
+[data-testid="stSidebar"] [style*="linear-gradient"] {
+    background: none !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}
+
+/* Main content cards */
+
+.glass-card {
+    background: var(--ss-white) !important;
+    border: 1px solid var(--ss-border) !important;
+    border-radius: 16px !important;
+    padding: 1.6rem !important;
+    box-shadow: 0 4px 18px rgba(15, 35, 55, 0.045) !important;
+    backdrop-filter: none !important;
+    margin-bottom: 1.2rem !important;
+}
+
+.glass-card:hover {
+    border-color: #B6D5D0 !important;
+}
+
+/* Spam and legitimate result cards */
+
+.result-spam {
+    background: var(--ss-red-bg) !important;
+    border: 1px solid #FDA29B !important;
+    border-radius: 16px !important;
+    padding: 1.5rem !important;
+    box-shadow: none !important;
+    animation: none !important;
+}
+
+.result-ham {
+    background: var(--ss-green-bg) !important;
+    border: 1px solid #A6F4C5 !important;
+    border-radius: 16px !important;
+    padding: 1.5rem !important;
+    box-shadow: none !important;
+    animation: none !important;
+}
+
+.result-spam .result-label {
+    color: var(--ss-red) !important;
+}
+
+.result-ham .result-label {
+    color: var(--ss-green) !important;
+}
+
+.result-desc {
+    color: #475569 !important;
+}
+
+/* Metrics */
+
+.metric-box {
+    background: #FFFFFF !important;
+    border: 1px solid var(--ss-border) !important;
+    border-radius: 14px !important;
+    padding: 1.15rem !important;
+    box-shadow: 0 2px 10px rgba(15, 35, 55, 0.035) !important;
+}
+
+.metric-box .m-val {
+    background: none !important;
+    color: var(--ss-teal) !important;
+    -webkit-text-fill-color: var(--ss-teal) !important;
+}
+
+.metric-box .m-lbl {
+    color: var(--ss-muted) !important;
+}
+
+[data-testid="stMetricLabel"],
+[data-testid="stMetricLabel"] *,
+[data-testid="stMetricValue"],
+[data-testid="stMetricValue"] *,
+[data-testid="stMetricDelta"] {
+    color: var(--ss-ink) !important;
+    -webkit-text-fill-color: var(--ss-ink) !important;
+}
+
+/* Input fields */
+
+[data-testid="stTextArea"] textarea,
+[data-testid="stTextInput"] input,
+div[data-baseweb="textarea"] textarea,
+textarea {
+    background: #FFFFFF !important;
+    color: var(--ss-ink) !important;
+    -webkit-text-fill-color: var(--ss-ink) !important;
+    caret-color: var(--ss-teal) !important;
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 10px !important;
+    font-family: Inter, "Segoe UI", sans-serif !important;
+    opacity: 1 !important;
+    color-scheme: light !important;
+}
+
+[data-testid="stTextArea"] textarea::placeholder,
+textarea::placeholder,
+input::placeholder {
+    color: #94A3B8 !important;
+    -webkit-text-fill-color: #94A3B8 !important;
+    opacity: 1 !important;
+}
+
+[data-testid="stTextArea"] textarea:focus,
+[data-testid="stTextInput"] input:focus {
+    border-color: var(--ss-teal) !important;
+    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.10) !important;
+}
+
+/* Buttons */
+
+[data-testid="stButton"] > button,
+[data-testid="stDownloadButton"] > button {
+    background: var(--ss-teal) !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    border: 1px solid var(--ss-teal) !important;
+    border-radius: 10px !important;
+    font-family: Inter, "Segoe UI", sans-serif !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+    box-shadow: none !important;
+    transition: background 0.2s ease, transform 0.2s ease !important;
+}
+
+[data-testid="stButton"] > button *,
+[data-testid="stDownloadButton"] > button * {
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}
+
+[data-testid="stButton"] > button:hover,
+[data-testid="stDownloadButton"] > button:hover {
+    background: var(--ss-teal-dark) !important;
+    border-color: var(--ss-teal-dark) !important;
+    transform: translateY(-1px) !important;
+}
+
+/* Tabs */
+
+[data-testid="stTabs"] [role="tablist"] {
+    border-bottom: 1px solid var(--ss-border) !important;
+    gap: 1rem !important;
+}
+
+[data-testid="stTabs"] button[role="tab"] {
+    color: var(--ss-muted) !important;
+    font-weight: 600 !important;
+}
+
+[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
+    color: var(--ss-teal) !important;
+    border-bottom-color: var(--ss-teal) !important;
+}
+
+/* Selectboxes */
+
+[data-baseweb="select"] > div {
+    background: #FFFFFF !important;
+    border-color: #CBD5E1 !important;
+    border-radius: 10px !important;
+}
+
+[data-baseweb="select"] * {
+    color: var(--ss-ink) !important;
+}
+
+/* File uploader */
+
+[data-testid="stFileUploaderDropzone"] {
+    background: #FFFFFF !important;
+    border: 1px dashed #94A3B8 !important;
+    border-radius: 12px !important;
+}
+
+[data-testid="stFileUploaderDropzone"] * {
+    color: var(--ss-ink) !important;
+    -webkit-text-fill-color: var(--ss-ink) !important;
+}
+
+[data-testid="stFileUploader"] [data-testid="stFileChip"] {
+    background: #FFFFFF !important;
+    border: 1px solid var(--ss-border) !important;
+    border-radius: 10px !important;
+}
+
+[data-testid="stFileUploader"] [data-testid="stFileChipName"] {
+    color: var(--ss-ink) !important;
+    -webkit-text-fill-color: var(--ss-ink) !important;
+    opacity: 1 !important;
+    font-weight: 600 !important;
+}
+
+[data-testid="stFileUploader"] [data-testid="stFileChipSize"] {
+    color: var(--ss-muted) !important;
+    -webkit-text-fill-color: var(--ss-muted) !important;
+}
+
+/* Notifications */
+
+[data-testid="stAlert"],
+[data-testid="stAlert"] * {
+    color: var(--ss-ink) !important;
+    -webkit-text-fill-color: var(--ss-ink) !important;
+}
+
+/* Keyword chips */
+
+.chip-spam {
+    background: #FEF3F2 !important;
+    border: 1px solid #FDA29B !important;
+    color: var(--ss-red) !important;
+}
+
+.chip-neutral {
+    background: #EFF6FF !important;
+    border: 1px solid #BFDBFE !important;
+    color: #1D4ED8 !important;
+}
+
+/* History */
+
+.hist-row {
+    background: #FFFFFF !important;
+    border: 1px solid var(--ss-border) !important;
+}
+
+.hist-text {
+    color: var(--ss-muted) !important;
+}
+
+.hist-conf {
+    color: var(--ss-ink) !important;
+}
+
+.hist-badge-spam {
+    background: var(--ss-red-bg) !important;
+    color: var(--ss-red) !important;
+}
+
+.hist-badge-ham {
+    background: var(--ss-green-bg) !important;
+    color: var(--ss-green) !important;
+}
+
+/* Progress and dividers */
+
+[data-testid="stProgress"] > div > div {
+    background: var(--ss-teal) !important;
+}
+
+.gradient-divider {
+    background: var(--ss-border) !important;
+    height: 1px !important;
+}
+
+/* Tables and expanders */
+
+[data-testid="stDataFrame"],
+[data-testid="stTable"],
+[data-testid="stExpander"] {
+    border-color: var(--ss-border) !important;
+    border-radius: 12px !important;
+}
+
+[data-testid="stExpander"] {
+    background: #FFFFFF !important;
+}
+
+/* Scrollbar */
+
+::-webkit-scrollbar {
+    width: 7px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #94A3B8;
+}
+
+/* Responsive layout */
+
+@media (max-width: 768px) {
+    .hero-title {
+        font-size: 2rem !important;
+    }
+
+    .glass-card {
+        padding: 1rem !important;
+    }
+}
+/* Fix: Ready-to-scan result card text */
+
+.glass-card > div[style*="font-family: Syne"] {
+    color: #172B4D !important;
+    -webkit-text-fill-color: #172B4D !important;
+}
+
+.glass-card > div[style*="var(--muted)"] {
+    color: #64748B !important;
+    -webkit-text-fill-color: #64748B !important;
+}
+/* PREMIUM TAB NAVIGATION */
+
+[data-testid="stAppViewContainer"] [data-testid="stTabs"] button[role="tab"],
+[data-testid="stAppViewContainer"] [data-testid="stTabs"] button[role="tab"] * {
+    color: #475569 !important;
+    -webkit-text-fill-color: #475569 !important;
+    opacity: 1 !important;
+    font-weight: 600 !important;
+}
+
+[data-testid="stAppViewContainer"] [data-testid="stTabs"] button[role="tab"][aria-selected="true"],
+[data-testid="stAppViewContainer"] [data-testid="stTabs"] button[role="tab"][aria-selected="true"] * {
+    color: #0F766E !important;
+    -webkit-text-fill-color: #0F766E !important;
+}
+
+/* Active tab underline */
+[data-testid="stTabs"] [data-baseweb="tab-highlight"] {
+    background-color: #0F766E !important;
+}/* PREMIUM SIDEBAR BRANDING */
+
+[data-testid="stSidebar"] div[style*="font-family:Syne"] {
+    font-family: Inter, "Segoe UI", sans-serif !important;
+    font-size: 1.05rem !important;
+    font-weight: 800 !important;
+    line-height: 1.5 !important;
+    letter-spacing: -0.02em !important;
+    text-align: center !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow-wrap: anywhere !important;
+    white-space: normal !important;
+    background: none !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    padding: 0 8px !important;
+}
+
+[data-testid="stSidebar"] {
+    min-width: 250px !important;
+}/* FIX: Streamlit tab labels */
+
+[data-testid="stTab"][role="tab"] p,
+[data-testid="stTab"][role="tab"] [data-testid="stMarkdownContainer"] p {
+    color: #475569 !important;
+    -webkit-text-fill-color: #475569 !important;
+    opacity: 1 !important;
+    font-weight: 600 !important;
+    visibility: visible !important;
+}
+
+/* Active tab */
+
+[data-testid="stTab"][role="tab"][aria-selected="true"] p {
+    color: #0F766E !important;
+    -webkit-text-fill-color: #0F766E !important;
+    font-weight: 700 !important;
+}/* FIX: Sidebar brand title and gradient text */
+
+[data-testid="stSidebar"] div[style*="font-family: Syne"] {
+    font-family: Inter, "Segoe UI", sans-serif !important;
+    font-size: 1.15rem !important;
+    font-weight: 800 !important;
+    line-height: 1.4 !important;
+    text-align: center !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 0 8px !important;
+    overflow-wrap: anywhere !important;
+    white-space: normal !important;
+
+    background: none !important;
+    background-image: none !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}
+
+/* Sidebar subtitle */
+
+[data-testid="stSidebar"] div[style*="font-size: 0.72rem"] {
+    color: #CBD5E1 !important;
+    -webkit-text-fill-color: #CBD5E1 !important;
+    text-align: center !important;
+}/* Result card: prevent horizontal overflow */
+
+.glass-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    overflow-wrap: anywhere !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+
+[data-testid="stHorizontalBlock"] > [data-testid="column"] {
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -811,18 +1323,18 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # Tabs
-tab1, tab2, tab3, tab4 = st.tabs([
+tab1, tab2, tab3, tab4, tab5 = st.tabs([
     "🔍 Classifier",
     "📜 History",
     "📚 How It Works",
-    "📊 Model Performance"
+    "📊 Model Performance",
+    "📸 Screenshot Scanner"
 ])
 # ────────── TAB 1: CLASSIFIER ──────────
 with tab1:
-    col_left, col_right = st.columns([1.1, 0.9], gap="large")
+    col_left, col_right = st.columns([1.2, 0.8], gap="large")
 
     with col_left:
-        st.markdown("<div class='glass-card'>", unsafe_allow_html=True)
         st.markdown("### ✉️ Paste Your Email")
 
         # Sample emails
@@ -878,7 +1390,7 @@ with tab1:
     with col_right:
         if analyse_btn and email_text.strip():
             scores = compute_scores(email_text)
-                        # URL Safety Analysis
+            # URL Safety Analysis
             url_results = analyze_urls(email_text)
 
             st.markdown("#### 🔗 URL Safety Analysis")
@@ -1244,13 +1756,14 @@ with tab4:
             "Evaluation uses a held-out SpamAssassin dataset. "
             "These results do not guarantee performance on modern real-world emails."
         )
-# EMAIL SCREENSHOT SCANNER
-# ----------------------------------
+        with tab5:
+        # EMAIL SCREENSHOT SCANNER
+        # ----------------------------------
 
-st.divider()
-st.header("📸 Scan an Email Screenshot")
+          st.divider()
+    st.header("📸 Scan an Email Screenshot")
 
-st.write(
+    st.write(
     "Upload a screenshot of an email to extract "
     "its text for spam and phishing analysis."
 )
@@ -1262,6 +1775,11 @@ uploaded_image = st.file_uploader(
 )
 
 if uploaded_image is not None:
+        # Display uploaded filename clearly
+    st.markdown(
+        f"**📎 Selected file:** `{uploaded_image.name}` "
+        f"· {uploaded_image.size / 1024:.1f} KB"
+    )
     try:
         uploaded_image.seek(0)
 

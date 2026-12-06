@@ -1,0 +1,35 @@
+
+name: SpamShield AI - Automated Tests
+
+on:
+  push:
+    branches: [main]
+
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install Pytest
+        run: python -m pip install --upgrade pip pytest
+
+      - name: Check Python syntax
+        run: python -m py_compile app.py email_parser.py
+
+      - name: Run automated tests
+        run: python -m pytest tests/ -v
+

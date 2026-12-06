@@ -17,7 +17,12 @@ with open(MODEL_PATH, "rb") as model_file:
 from PIL import Image, ImageDraw, ImageFont
 from io import BytesIO
 from datetime import datetime
+from email_parser import parse_eml_file
 
+# Email Header Analysis
+from email import policy
+from email.parser import BytesParser
+from email.utils import getaddresses, parseaddr
 # Configure Tesseract OCR
 tesseract_executable = shutil.which("tesseract")
 
@@ -31,6 +36,11 @@ if tesseract_executable is None:
 
 if tesseract_executable:
  pytesseract.pytesseract.tesseract_cmd = tesseract_executable
+
+
+# ==========================================
+# EMAIL HEADER ANALYZER
+# ==========================================
 
 
 def analyze_urls(email_text):
@@ -1323,12 +1333,13 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # Tabs
-tab1, tab2, tab3, tab4, tab5 = st.tabs([
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
     "🔍 Classifier",
     "📜 History",
     "📚 How It Works",
     "📊 Model Performance",
-    "📸 Screenshot Scanner"
+    "📸 Screenshot Scanner",
+    "📨 Email Header Analyzer"
 ])
 # ────────── TAB 1: CLASSIFIER ──────────
 with tab1:
@@ -1872,3 +1883,147 @@ with tab5:
 
         except Exception as e:
             st.error(f"Could not read the image: {e}")
+
+
+# ----------------------------------
+# TAB 6: EMAIL HEADER ANALYZER
+# ----------------------------------
+
+with tab6:
+    st.markdown("### 📨 Email Header Analyzer")
+
+    st.write(
+        "Upload an .eml file to inspect sender information, "
+        "email routing and reported authentication results."
+    )
+
+    uploaded_eml = st.file_uploader(
+        "Upload an email file",
+        type=["eml"],
+        key="email_header_uploader",
+        max_upload_size=5
+    )
+    if uploaded_eml is not None:
+        try:
+            email_data = parse_eml_file(uploaded_eml.getvalue())
+
+            st.success("Email headers extracted successfully!")
+
+            st.markdown("#### 📧 Basic Email Information")
+
+            col1, col2 = st.columns(2)
+
+            with col1:
+                st.markdown("**Sender (From)**")
+                st.write(email_data["from"] or ["Not available"])
+
+                st.markdown("**Reply-To**")
+                st.write(email_data["reply_to"] or ["Not available"])
+
+                st.markdown("**Return-Path**")
+                st.write(email_data["return_path"] or ["Not available"])
+
+            with col2:
+                st.markdown("**Subject**")
+                st.write(email_data["subject"])
+
+                st.markdown("**Date**")
+                st.write(email_data["date"])
+
+                st.markdown("**Message ID**")
+                st.write(email_data["message_id"])
+
+            st.divider()
+
+            st.markdown("#### 🔍 Sender Consistency")
+
+            if email_data["sender_reply_mismatch"]:
+                st.warning(
+                    "The From and Reply-To email addresses differ. "
+                    "Verify the destination before replying."
+                )
+            elif email_data["reply_email"]:
+                st.success(
+                    "The From and Reply-To email addresses match."
+                )
+            else:
+                st.info(
+                    "No Reply-To address was provided for comparison."
+                )
+
+            st.divider()
+
+            st.markdown("#### 🛡️ Email Authentication Results")
+
+            st.caption(
+                "These are results reported in the uploaded headers. "
+                "They are not independently verified authentication."
+            )
+
+            def display_auth_result(label, statuses):
+                if not statuses:
+                    st.info(f"{label}: No reported result found.")
+                else:
+                    for status in statuses:
+                        if status == "pass":
+                            st.success(f"{label}: Reported PASS")
+                        elif status in ("fail", "softfail", "permerror"):
+                            st.error(f"{label}: Reported {status.upper()}")
+                        else:
+                            st.warning(
+                                f"{label}: Reported {status.upper()}"
+                            )
+
+            auth_col1, auth_col2, auth_col3 = st.columns(3)
+
+            with auth_col1:
+                display_auth_result(
+                    "SPF", email_data["spf_status"]
+                )
+
+            with auth_col2:
+                display_auth_result(
+                    "DKIM", email_data["dkim_status"]
+                )
+
+            with auth_col3:
+                display_auth_result(
+                    "DMARC", email_data["dmarc_status"]
+                )
+
+            st.caption(
+                "DKIM signature header present: "
+                + (
+                    "Yes"
+                    if email_data["dkim_signature_present"]
+                    else "No"
+                )
+            )
+
+            st.divider()
+
+            st.markdown("#### 📡 Email Routing Information")
+
+            received_headers = email_data["received"]
+
+            if received_headers:
+                for index, header in enumerate(received_headers, 1):
+                    with st.expander(f"Received header {index}"):
+                        st.code(header)
+            else:
+                st.info("No Received headers found.")
+
+            with st.expander("View raw authentication headers"):
+                st.write(
+                    email_data["authentication_results"]
+                    or ["No Authentication-Results headers found."]
+                )
+
+                st.write(
+                    email_data["received_spf"]
+                    or ["No Received-SPF headers found."]
+                )
+
+        except Exception as e:
+            st.error(f"Could not analyse this email file: {e}")
+

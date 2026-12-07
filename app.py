@@ -1,3 +1,4 @@
+from html import escape
 import shutil
 import streamlit as st
 import pandas as pd
@@ -542,14 +543,7 @@ textarea:focus {
   border-radius: 10px !important;
 }
 
-/* ── Improve native Streamlit widget contrast ── */
-/* Labels and helper text should remain visible on the dark background. */
-[data-testid="stAppViewContainer"] label,
-[data-testid="stAppViewContainer"] [data-testid="stMarkdownContainer"] p,
-[data-testid="stAppViewContainer"] [data-testid="stCaptionContainer"],
-[data-testid="stAppViewContainer"] [data-testid="stFileUploader"] small {
-  color: var(--text) !important;
-}
+
 
 /* Email screenshot upload area */
 [data-testid="stFileUploaderDropzone"] {
@@ -654,6 +648,7 @@ body,
 
 /* Global typography */
 
+
 h1, h2, h3, h4, h5, h6 {
     color: var(--ss-navy) !important;
     font-family: Inter, "Segoe UI", sans-serif !important;
@@ -663,6 +658,21 @@ h1, h2, h3, h4, h5, h6 {
 [data-testid="stMarkdownContainer"] p,
 [data-testid="stCaptionContainer"] {
     color: var(--ss-muted) !important;
+}
+/* FINAL TEXT VISIBILITY FIX — LIGHT MAIN CONTENT */
+
+[data-testid="stAppViewContainer"] label,
+[data-testid="stAppViewContainer"] [data-testid="stMarkdownContainer"] p,
+[data-testid="stAppViewContainer"] [data-testid="stCaptionContainer"],
+[data-testid="stAppViewContainer"] [data-testid="stFileUploader"] small {
+    color: #334155 !important;
+    -webkit-text-fill-color: #334155 !important;
+    opacity: 1 !important;
+}
+
+[data-testid="stAppViewContainer"] [data-testid="stFileUploaderDropzone"] * {
+    color: #172B4D !important;
+    -webkit-text-fill-color: #172B4D !important;
 }
 
 /* Hero section */
@@ -1123,6 +1133,29 @@ input::placeholder {
 [data-testid="stHorizontalBlock"] > [data-testid="column"] {
     min-width: 0 !important;
     box-sizing: border-box !important;
+}/* TF-IDF card: dedicated readable styling */
+
+.st-key-howworks-tfidf-card {
+    background: #F8FAFC !important;
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 14px !important;
+    padding: 20px !important;
+}
+
+.st-key-howworks-tfidf-card,
+.st-key-howworks-tfidf-card p,
+.st-key-howworks-tfidf-card h4,
+.st-key-howworks-tfidf-card strong,
+.st-key-howworks-tfidf-card div {
+    color: #334155 !important;
+    -webkit-text-fill-color: #334155 !important;
+}
+
+.st-key-howworks-tfidf-card h4,
+.st-key-howworks-tfidf-card strong {
+    color: #0B1F33 !important;
+    -webkit-text-fill-color: #0B1F33 !important;
+    font-weight: 800 !important;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -1456,19 +1489,85 @@ with tab1:
 
             explain_col1, explain_col2 = st.columns(2)
 
+            
             with explain_col1:
-                st.markdown("**🚨 Words pushing toward SPAM**")
-                if explanation["spam_terms"]:
-                    st.write(", ".join(explanation["spam_terms"]))
-                else:
-                    st.caption("No strong spam indicators found.")
+                spam_terms_text = (
+                    ", ".join(explanation["spam_terms"])
+                    if explanation["spam_terms"]
+                    else "No strong spam indicators found."
+                )
+
+                st.markdown(
+                    f"""
+                    <div style="
+                        background: #F1F5F9;
+                        border: 1px solid #CBD5E1;
+                        border-radius: 12px;
+                        padding: 16px;
+                        margin-top: 8px;
+                    ">
+                        <div style="
+                            color: #0B1F33 !important;
+                            -webkit-text-fill-color: #0B1F33 !important;
+                            font-weight: 700;
+                            font-size: 1rem;
+                            margin-bottom: 12px;
+                        ">
+                            🚨 Words pushing toward SPAM
+                        </div>
+                        <div style="
+                            color: #334155 !important;
+                            -webkit-text-fill-color: #334155 !important;
+                            font-size: 0.95rem;
+                            line-height: 1.7;
+                            font-weight: 500;
+                        ">
+                            {escape(spam_terms_text)}
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
 
             with explain_col2:
-                st.markdown("**🟢 Words pushing toward HAM**")
-                if explanation["ham_terms"]:
-                    st.write(", ".join(explanation["ham_terms"]))
-                else:
-                    st.caption("No strong legitimate indicators found.")
+                ham_terms_text = (
+                    ", ".join(explanation["ham_terms"])
+                    if explanation["ham_terms"]
+                    else "No strong legitimate indicators found."
+                )
+
+                st.markdown(
+                    f"""
+                    <div style="
+                        background: #F1F5F9;
+                        border: 1px solid #CBD5E1;
+                        border-radius: 12px;
+                        padding: 16px;
+                        margin-top: 8px;
+                    ">
+                        <div style="
+                            color: #0B1F33 !important;
+                            -webkit-text-fill-color: #0B1F33 !important;
+                            font-weight: 700;
+                            font-size: 1rem;
+                            margin-bottom: 12px;
+                        ">
+                            🟢 Words pushing toward HAM
+                        </div>
+                        <div style="
+                            color: #334155 !important;
+                            -webkit-text-fill-color: #334155 !important;
+                            font-size: 0.95rem;
+                            line-height: 1.7;
+                            font-weight: 500;
+                        ">
+                            {escape(ham_terms_text)}
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
+
             # Confidence bars
             st.markdown("#### 📊 Confidence Scores")
             spam_pct = scores["spam_prob"] * 100
@@ -1568,86 +1667,160 @@ with tab2:
             """, unsafe_allow_html=True)
 
 
-# ────────── TAB 3: HOW IT WORKS ──────────
+
+# ----------------------------------
+# TAB 3: HOW IT WORKS
+# ----------------------------------
+
 with tab3:
+
     st.markdown("### 📚 How SpamShield AI Works")
+
+    # Dedicated styling for all four cards
+    st.markdown("""
+    <style>
+    .st-key-howworks-tfidf,
+    .st-key-howworks-features,
+    .st-key-howworks-pipeline,
+    .st-key-howworks-benefits {
+        background: #F8FAFC !important;
+        border: 1px solid #CBD5E1 !important;
+        border-radius: 14px !important;
+        padding: 18px !important;
+        margin-bottom: 16px !important;
+    }
+
+    .st-key-howworks-tfidf *,
+    .st-key-howworks-features *,
+    .st-key-howworks-pipeline *,
+    .st-key-howworks-benefits * {
+        color: #334155 !important;
+        -webkit-text-fill-color: #334155 !important;
+    }
+
+    .st-key-howworks-tfidf h1,
+    .st-key-howworks-tfidf h2,
+    .st-key-howworks-tfidf h3,
+    .st-key-howworks-tfidf h4,
+    .st-key-howworks-features h1,
+    .st-key-howworks-features h2,
+    .st-key-howworks-features h3,
+    .st-key-howworks-features h4,
+    .st-key-howworks-pipeline h1,
+    .st-key-howworks-pipeline h2,
+    .st-key-howworks-pipeline h3,
+    .st-key-howworks-pipeline h4,
+    .st-key-howworks-benefits h1,
+    .st-key-howworks-benefits h2,
+    .st-key-howworks-benefits h3,
+    .st-key-howworks-benefits h4 {
+        color: #0B1F33 !important;
+        -webkit-text-fill-color: #0B1F33 !important;
+        font-weight: 800 !important;
+    }
+    </style>
+    """, unsafe_allow_html=True)
 
     col1, col2 = st.columns(2, gap="large")
 
-    with col1:
-        st.markdown("""
-        <div class='glass-card'>
-         <h4>🧠 TF-IDF + Logistic Regression</h4>
-<p style='color:rgba(240,248,255,0.7); font-size:0.88rem; line-height:1.7;'>
-SpamShield AI uses <b>TF-IDF (Term Frequency–Inverse Document Frequency)</b>
-to convert email text into numerical features.
-<br><br>
-These features are then passed to a <b>Logistic Regression</b> classifier,
-which learns patterns from the training emails and predicts whether a message
-is spam or legitimate.
-<br><br>
-The trained model was evaluated on unseen test emails and achieved
-<b>95.76% test accuracy</b>.
-</p>
-        </div>
-        """, unsafe_allow_html=True)
+    # LEFT COLUMN
 
-        st.markdown("""
-        <div class='glass-card'>
-          <h4>🔬 Features Analysed</h4>
-          <ul style='color:rgba(240,240,248,0.7); font-size:0.88rem; line-height:1.9; padding-left:1.2rem;'>
-            <li><b>Spam keyword hits</b> — "free", "win", "click", "urgent", etc.</li>
-            <li><b>Ham keyword hits</b> — "meeting", "regards", "attached", etc.</li>
-            <li><b>UPPERCASE ratio</b> — spammers shout</li>
-            <li><b>Exclamation marks</b> — urgency signals</li>
-            <li><b>Currency symbols ($)</b> — financial bait</li>
-            <li><b>Link count</b> — phishing URLs</li>
-          </ul>
-        </div>
-        """, unsafe_allow_html=True)
+    with col1:
+
+        # CARD 1: TF-IDF
+        with st.container(border=True, key="howworks-tfidf"):
+
+            st.markdown("#### 🧠 TF-IDF + Logistic Regression")
+
+            st.write(
+                "SpamShield AI uses **TF-IDF "
+                "(Term Frequency–Inverse Document Frequency)** "
+                "to convert email text into numerical features."
+            )
+
+            st.write(
+                "These features are passed to a trained "
+                "**Logistic Regression** classifier, which predicts "
+                "whether an email is Spam or Legitimate (Ham)."
+            )
+
+            st.write(
+                "The model is evaluated using a held-out email "
+                "test dataset. See the Model Performance tab "
+                "for evaluation metrics."
+            )
+
+        # CARD 2: FEATURES ANALYSED
+        with st.container(border=True, key="howworks-features"):
+
+            st.markdown("#### 🔬 Features Analysed")
+
+            st.markdown("""
+- **Spam keyword signals:** free, win, urgent, offer
+- **Legitimate keyword signals:** meeting, regards, attached
+- **UPPERCASE ratio:** excessive capitalisation
+- **Exclamation marks:** possible urgency signals
+- **Currency symbols ($):** financial bait indicators
+- **Link count:** potentially suspicious links
+            """)
+
+            st.caption(
+                "These indicators provide additional context. "
+                "They do not independently prove that an email is fraudulent."
+            )
+
+    # RIGHT COLUMN
 
     with col2:
-        st.markdown("""
-        <div class='glass-card'>
-          <h4>🔄 Classification Pipeline</h4>
-          <div style='font-size:0.85rem; color:rgba(240,240,248,0.7); line-height:2.0;'>
-          <b>Step 1:</b> Tokenize input text (lowercase, remove punctuation)<br>
-          <b>Step 2:</b> Match against spam & ham keyword dictionaries<br>
-          <b>Step 3:</b> Calculate heuristic features (CAPS, !, $, links)<br>
-          <b>Step 4:</b> Compute weighted spam & ham scores<br>
-          <b>Step 5:</b> Apply sigmoid normalization → probability<br>
-          <b>Step 6:</b> Classify: spam if P(spam) ≥ 0.50
-          </div>
-        </div>
-        """, unsafe_allow_html=True)
 
-        st.markdown("""
-        <div class='glass-card'>
-        <h4>📈 Why TF-IDF + Logistic Regression?</h4>
-<ul style='color:rgba(240,240,248,0.7); font-size:0.88rem; line-height:1.9; padding-left:1.2rem;'>
-  <li>✅ Effective for text classification</li>
-  <li>✅ TF-IDF captures important words and phrases</li>
-  <li>✅ Logistic Regression provides strong classification performance</li>
-  <li>✅ Fast to train and efficient for email datasets</li>
-  <li>✅ Produces probability-based predictions</li>
-  <li>✅ Achieved 95.76% accuracy on the test dataset</li>
-</ul>
-        </div>
-        """, unsafe_allow_html=True)
+        # CARD 3: CLASSIFICATION PIPELINE
+        with st.container(border=True, key="howworks-pipeline"):
 
-    st.markdown("""
-    <div class='glass-card' style='text-align:center; margin-top:0.5rem;'>
-      <div style='font-size:0.82rem; color:var(--muted);'>
-        🎓 <b>CEP Python + AI Project</b> &nbsp;|&nbsp;
-        Built with <b>Python</b>, <b>Streamlit</b>, and zero external ML libraries &nbsp;|&nbsp;
-        Demonstrates: NLP · Probability · Classification · UI Design
-      </div>
-    </div>
-    """, unsafe_allow_html=True)
+            st.markdown("#### 🔄 Classification Pipeline")
+
+            st.markdown("""
+**Step 1:** Receive email text as input.
+
+**Step 2:** Prepare and process the email text.
+
+**Step 3:** Convert text into numerical TF-IDF features.
+
+**Step 4:** Pass features to the trained Logistic Regression model.
+
+**Step 5:** Generate Spam/Ham predictions and confidence scores.
+
+**Step 6:** Display the prediction and supporting analysis.
+            """)
+
+        # CARD 4: WHY THESE TECHNIQUES?
+        with st.container(border=True, key="howworks-benefits"):
+
+            st.markdown("#### 📈 Why TF-IDF + Logistic Regression?")
+
+            st.markdown("""
+- ✅ Effective for text classification tasks.
+- ✅ TF-IDF represents the importance of words.
+- ✅ Logistic Regression supports binary classification.
+- ✅ Efficient for processing email text data.
+- ✅ Supports probability-based predictions.
+            """)
+
+    # PROJECT FOOTER
+
+    st.divider()
+
+    st.caption(
+        "🎓 CEP Python + AI Project | "
+        "Built with Python, Streamlit and Scikit-learn | "
+        "NLP · Machine Learning · Classification · UI Design"
+    )
+
+# ----------------------------------
+# END TAB 3
 # ----------------------------------
 
+# TAB 4: MODEL PERFORMANCE
 # ----------------------------------
-# ────────── TAB 4: MODEL PERFORMANCE ──────────
 
 with tab4:
     st.markdown("### 📊 Model Performance Dashboard")
@@ -1776,23 +1949,85 @@ with tab5:
     st.divider()
     st.header("📸 Scan an Email Screenshot")
 
-    st.write(
-        "Upload a screenshot of an email to extract "
-        "its text for spam and phishing analysis."
+    
+    # Screenshot uploader styling
+    st.markdown("""
+    <style>
+    [data-testid="stFileUploader"] {
+        background: #F8FAFC !important;
+        border: 1px solid #CBD5E1 !important;
+        border-radius: 12px !important;
+        padding: 12px !important;
+    }
+
+    [data-testid="stFileUploader"] * {
+        color: #334155 !important;
+        -webkit-text-fill-color: #334155 !important;
+    }
+
+    [data-testid="stFileUploader"] button {
+        background: #0F766E !important;
+        color: #FFFFFF !important;
+        -webkit-text-fill-color: #FFFFFF !important;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+
+    st.markdown(
+        "<p style='color:#334155 !important; "
+        "-webkit-text-fill-color:#334155 !important; "
+        "font-size:0.95rem; font-weight:600;'>"
+        "Upload a screenshot of an email to extract its text "
+        "for spam and phishing analysis.</p>",
+        unsafe_allow_html=True
     )
 
-    uploaded_image = st.file_uploader(
-        "Choose an email screenshot",
-        type=["png", "jpg", "jpeg"],
-        key="email_screenshot_uploader"
-    )
+    
+    # SCREENSHOT UPLOAD SECTION
+    st.markdown("""
+    <style>
+    .st-key-screenshot-upload-section .stMarkdown,
+    .st-key-screenshot-upload-section .stMarkdown p,
+    .st-key-screenshot-upload-section .stMarkdown strong {
+        color: #0B1F33 !important;
+        -webkit-text-fill-color: #0B1F33 !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+    }
+
+    .st-key-screenshot-upload-section .stMarkdown p {
+        font-size: 0.95rem !important;
+        font-weight: 600 !important;
+        line-height: 1.7 !important;
+    }
+
+    </style>
+    """, unsafe_allow_html=True)
+
+    with st.container(key="screenshot-upload-section", border=True):
+
+        st.markdown(
+            "**Upload a screenshot of an email to extract its text "
+            "for spam and phishing analysis.**"
+        )
+
+        st.markdown(
+            "**Choose an email screenshot**"
+        )
+
+        uploaded_image = st.file_uploader(
+            "Choose an email screenshot",
+            type=["png", "jpg", "jpeg"],
+            key="email_screenshot_uploader",
+            label_visibility="collapsed"
+        )
 
     if uploaded_image is not None:
-
         st.markdown(
             f"**📎 Selected file:** `{uploaded_image.name}` "
             f"· {uploaded_image.size / 1024:.1f} KB"
         )
+
 
         try:
             uploaded_image.seek(0)

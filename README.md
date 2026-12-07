@@ -61,6 +61,30 @@ Compares the original Logistic Regression model and the class-weight-balanced co
 
 ---
 
+## 🖥️ Application Screenshots
+
+### 1. Classifier Dashboard
+![SpamShield AI Classifier](assets/screenshots/01-classifier.png)
+
+### 2. Spam Detection Results
+![Spam Detection Results](assets/screenshots/02-detection-result.png)
+
+### 3. Scan History
+![Scan History](assets/screenshots/03-history.png)
+
+### 4. How It Works
+![How SpamShield AI Works](assets/screenshots/04-how-it-works.png)
+
+### 5. Model Performance
+![Model Performance Dashboard](assets/screenshots/05-model-performance.png)
+
+### 6. Screenshot Email Scanner
+![Screenshot Email Scanner](assets/screenshots/06-screenshot-scanner.png)
+
+### 7. Email Header Analyzer
+![Email Header Analyzer](assets/screenshots/07-email-head-analyzer.png)
+
+
 ## 🧰 Technology Stack
 
 | Technology | Purpose |

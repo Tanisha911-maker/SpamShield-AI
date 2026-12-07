@@ -1,4 +1,13 @@
+
 # 🛡️ SpamShield AI
+
+### Intelligent Spam & Phishing Email Detection System
+
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Open%20App-brightgreen?style=for-the-badge)](https://spamshield-ai-tanisha.streamlit.app/)
+
+**Try it live:** https://spamshield-ai-tanisha.streamlit.app/
+
+SpamShield AI is a machine-learning-powered application designed to identify suspicious emails, detect potential phishing attempts, and help users recognize email-based threats.
 
 ### Explainable Email Screening & URL Risk Analysis
 

@@ -25,7 +25,7 @@ Built using **Python, Streamlit, Scikit-learn, NLP and Tesseract OCR**, it combi
 > **Note:** This is an educational prototype, not a production email-security product. Always independently verify suspicious emails and links.
 
 
-> **Important:** SpamShield AI is an educational prototype, not a production email-security product. A Likely Legitimate result does not guarantee that an email, sender or URL is safe. Always verify suspicious messages independently.
+> > **Important:** SpamShield AI is an educational prototype, not a production email-security product. A Likely Legitimate result does not guarantee that an email, sender or URL is safe. Always verify suspicious messages independently.
 ---
 
 ## ✨ Features
@@ -37,12 +37,11 @@ Built using **Python, Streamlit, Scikit-learn, NLP and Tesseract OCR**, it combi
 - Uses TF-IDF text features and Logistic Regression.
 - Displays spam and legitimate probability scores.
 - Uses a threshold-based classification system:
-- 70% or higher spam probability: Likely Spam.
-- 50% to below 70%: Needs Review.
-- Below 50%: Likely Legitimate.
-- Provides explainable AI insights showing words associated with spam and legitimate predictions.
+  - 70% or higher spam probability: Likely Spam.
+  - 50% to below 70%: Needs Review.
+  - Below 50%: Likely Legitimate.
+- Provides explainable AI insights showing words associated with predictions.
 - Includes built-in sample emails for testing.
-
 
 ### 2. Screenshot Email Scanner
 - Upload email screenshots in PNG, JPG and JPEG formats.

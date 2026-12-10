@@ -22,17 +22,13 @@ Built using **Python, Streamlit, Scikit-learn, NLP and Tesseract OCR**, it combi
 - Email header inspection.
 - Scan history and downloadable reports.
 
-> **Note:** This is an educational prototype, not a production email-security product. Always independently verify suspicious emails and links.
 
-
-> > **Important:** SpamShield AI is an educational prototype, not a production email-security product. A Likely Legitimate result does not guarantee that an email, sender or URL is safe. Always verify suspicious messages independently.
----
+> **Important:** SpamShield AI is an educational prototype, not a production email-security product. A Likely Legitimate result does not guarantee that an email, sender or URL is safe. Always verify suspicious messages independently.
 
 ## ✨ Features
 
 
 ### 1. Email Spam Classification
-
 - Classifies emails into three outcomes: Likely Spam, Needs Review and Likely Legitimate.
 - Uses TF-IDF text features and Logistic Regression.
 - Displays spam and legitimate probability scores.
@@ -128,38 +124,27 @@ The Email Header Analyzer uses Python's built-in email parsing libraries.
 
 ---
 
-## 🏗️ Project Architecture
-
+## Project Architecture
 
 ```mermaid
 flowchart TD
     A[User Input] --> B[SpamShield AI]
-
     B --> C[Email Text Classifier]
     B --> D[Screenshot Scanner]
     B --> E[Email Header Analyzer]
-
     C --> F[TF-IDF Vectorization]
     D --> G[Tesseract OCR]
     G --> F
-
     F --> H[Logistic Regression Model]
-
     H --> I{Classification Result}
-
     I --> J[Likely Spam]
     I --> K[Needs Review]
     I --> L[Likely Legitimate]
-
     E --> M[Header and Authentication Analysis]
-
     J --> N[Analysis Report]
     K --> N
     L --> N
     M --> N
-
-
----
 
 ## 📊 Model Training & Evaluation
 

@@ -144,12 +144,22 @@ def create_scan_report(email_text, scores):
     body_font = load_report_font(18)
 
     is_spam = scores["is_spam"]
-    result = "SPAM DETECTED" if is_spam else "LEGITIMATE"
-    confidence = (
-        scores["spam_prob"]
-        if is_spam
-        else scores["ham_prob"]
-    )
+    is_suspicious = scores.get("is_suspicious", False)
+
+    if is_spam:
+        result = "LIKELY SPAM"
+        confidence = scores["spam_prob"]
+        result_color = "#B42318"
+
+    elif is_suspicious:
+        result = "NEEDS REVIEW"
+        confidence = scores["spam_prob"]
+        result_color = "#D97706"
+
+    else:
+        result = "LIKELY LEGITIMATE"
+        confidence = scores["ham_prob"]
+        result_color = "#147D50"
 
     draw.rounded_rectangle(
         (30, 30, 870, 1020),
@@ -171,8 +181,6 @@ def create_scan_report(email_text, scores):
         (65, 170, 835, 170),
         fill="#D9E2F0", width=3
     )
-
-    result_color = "#B42318" if is_spam else "#147D50"
 
     draw.text(
         (65, 205), "SCAN RESULT",
@@ -347,7 +355,25 @@ h1, h2, h3, h4, h5 {
   text-align: center;
   animation: pulse-green 2s infinite;
 }
+/* Needs Review Result Card */
 
+.result-review {
+    background: #FFFAEB !important;
+    border: 1px solid #FEDF89 !important;
+    border-radius: 16px !important;
+    padding: 1.5rem !important;
+    box-shadow: none !important;
+    animation: none !important;
+    text-align: center;
+}
+
+.result-review .result-label {
+    color: #B54708 !important;
+}
+
+.result-review .result-desc {
+    color: #7A2E0E !important;
+}
 @keyframes pulse-red {
   0%,100% { box-shadow: 0 0 0 0 rgba(247,37,133,0.35); }
   50%      { box-shadow: 0 0 18px 6px rgba(247,37,133,0.15); }
@@ -971,6 +997,15 @@ input::placeholder {
     background: var(--ss-green-bg) !important;
     color: var(--ss-green) !important;
 }
+.hist-badge-review {
+    background: rgba(245, 158, 11, 0.15) !important;
+    color: #d97706 !important;
+    border-radius: 99px;
+    padding: 0.15rem 0.65rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
 
 /* Progress and dividers */
 
@@ -1197,6 +1232,7 @@ def tokenize(text: str) -> list[str]:
     return text.split()
 
 
+
 def explain_prediction(text: str, top_n: int = 5) -> dict:
     vectorizer = ML_MODEL.named_steps["tfidf"]
     classifier = ML_MODEL.named_steps["classifier"]
@@ -1210,6 +1246,7 @@ def explain_prediction(text: str, top_n: int = 5) -> dict:
     if len(classes) != 2 or "spam" not in classes:
         return {"spam_terms": [], "ham_terms": []}
 
+    # Ensure positive contributions indicate spam
     if classes[1] != "spam":
         coefficients = -coefficients
 
@@ -1229,9 +1266,10 @@ def explain_prediction(text: str, top_n: int = 5) -> dict:
     ham_terms.sort(key=lambda x: x[1], reverse=True)
 
     return {
-        "spam_terms": [word for word, _ in spam_terms[:top_n]],
-        "ham_terms": [word for word, _ in ham_terms[:top_n]]
-    } 
+        "spam_terms": spam_terms[:top_n],
+        "ham_terms": ham_terms[:top_n]
+    }
+
 def compute_scores(text: str) -> dict:
     text_lower = text.lower()
     tokens = tokenize(text)
@@ -1268,7 +1306,8 @@ def compute_scores(text: str) -> dict:
         "dollar_count": dollar_count,
         "link_count": link_count,
         "word_count": word_count,
-        "is_spam": spam_prob >= 0.5,
+       "is_spam": spam_prob >= 0.70,
+       "is_suspicious": 0.50 <= spam_prob < 0.70,
     }
 
 
@@ -1458,7 +1497,12 @@ with tab1:
             st.session_state.history.insert(0, {
                 "text": email_text[:80] + ("…" if len(email_text) > 80 else ""),
                 "is_spam": scores["is_spam"],
-                "confidence": scores["spam_prob"] if scores["is_spam"] else scores["ham_prob"],
+                "is_suspicious": scores["is_suspicious"],
+                "confidence": (
+                    scores["spam_prob"]
+                    if scores["is_spam"] or scores["is_suspicious"]
+                    else scores["ham_prob"]
+                ),
             })
             st.session_state.total_scanned += 1
             if scores["is_spam"]:
@@ -1466,19 +1510,27 @@ with tab1:
 
             # Result banner
             if scores["is_spam"]:
-                st.markdown(f"""
-                <div class='result-spam'>
-                  <div class='result-label'>🚨 SPAM DETECTED</div>
-                  <div class='result-desc'>{'High model confidence' if scores['spam_prob'] >= 0.80 else 'Moderate model confidence' if scores['spam_prob'] >= 0.65 else 'Borderline result — verify the sender and links manually'}</div>
-                </div>
-                """, unsafe_allow_html=True)
+                st.markdown("""
+<div class='result-spam'>
+  <div class='result-label'>🚨 LIKELY SPAM</div>
+</div>
+""", unsafe_allow_html=True)
+            elif scores["is_suspicious"]:
+                st.markdown("""
+<div class='result-review'>
+    <div class='result-label'>⚠️ NEEDS REVIEW</div>
+    <div class='result-desc'>
+        This email contains suspicious signals.
+        Verify the sender and links before taking action.
+    </div>
+</div>
+""", unsafe_allow_html=True)
             else:
-                st.markdown(f"""
-                <div class='result-ham'>
-                  <div class='result-label'>✅ LEGITIMATE</div>
-                  <div class='result-desc'>This email appears to be genuine (Ham)</div>
-                </div>
-                """, unsafe_allow_html=True)
+                st.markdown("""
+<div class='result-ham'>
+  <div class='result-label'>✅ LIKELY LEGITIMATE</div>
+</div>
+""", unsafe_allow_html=True)
 
             st.markdown("<div class='gradient-divider'></div>",
                         unsafe_allow_html=True)
@@ -1492,7 +1544,10 @@ with tab1:
             
             with explain_col1:
                 spam_terms_text = (
-                    ", ".join(explanation["spam_terms"])
+                    ", ".join(
+                        f"{word} ({strength:.3f})"
+                        for word, strength in explanation["spam_terms"]
+                    )
                     if explanation["spam_terms"]
                     else "No strong spam indicators found."
                 )
@@ -1531,7 +1586,10 @@ with tab1:
 
             with explain_col2:
                 ham_terms_text = (
-                    ", ".join(explanation["ham_terms"])
+                    ", ".join(
+                        f"{word} ({strength:.3f})"
+                        for word, strength in explanation["ham_terms"]
+                    )
                     if explanation["ham_terms"]
                     else "No strong legitimate indicators found."
                 )
@@ -1655,8 +1713,12 @@ with tab2:
         """, unsafe_allow_html=True)
     else:
         for i, item in enumerate(st.session_state.history):
-            badge = "<span class='hist-badge-spam'>SPAM</span>" if item["is_spam"] \
-                    else "<span class='hist-badge-ham'>HAM</span>"
+            if item.get("is_suspicious", False):
+                badge = "<span class='hist-badge-review'>NEEDS REVIEW</span>"
+            elif item["is_spam"]:
+                badge = "<span class='hist-badge-spam'>SPAM</span>"
+            else:
+                badge = "<span class='hist-badge-ham'>LEGITIMATE</span>"
             conf = f"{item['confidence']*100:.1f}%"
             st.markdown(f"""
             <div class='hist-row'>
@@ -2080,15 +2142,20 @@ with tab5:
 
                         # Classification result
                         if scores["is_spam"]:
-                            st.error("🚨 SPAM DETECTED")
+                            st.error("🚨 LIKELY SPAM")
+                        elif scores["is_suspicious"]:
+                            st.warning(
+                                "⚠️ NEEDS REVIEW — Verify the sender and links."
+                            )
                         else:
-                            st.success("✅ LEGITIMATE")
+                            st.success("✅ LIKELY LEGITIMATE")
 
-                        confidence = (
-                            scores["spam_prob"]
-                            if scores["is_spam"]
-                            else scores["ham_prob"]
-                        )
+                        if scores["is_spam"]:
+                            confidence = scores["spam_prob"]
+                        elif scores["is_suspicious"]:
+                            confidence = scores["spam_prob"]
+                        else:
+                            confidence = scores["ham_prob"]
 
                         st.metric(
                             "Classifier confidence",

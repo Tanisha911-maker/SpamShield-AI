@@ -17,18 +17,24 @@ SpamShield AI is an educational email-security application built with **Python, 
 
 It helps analyse suspicious emails through machine-learning classification, screenshot text extraction, URL warning indicators and email-header inspection.
 
-> **Important:** SpamShield AI is an educational prototype, not a production email-security product. A `LEGITIMATE` prediction does not prove that an email, sender or URL is safe.
-
+> **Important:** SpamShield AI is an educational prototype, not a production email-security product. A Likely Legitimate result does not guarantee that an email, sender or URL is safe. Always verify suspicious messages independently.
 ---
 
 ## ✨ Features
 
+
 ### 1. Email Spam Classification
-- Classifies email text as Spam or Legitimate (Ham).
+
+- Classifies emails into three outcomes: Likely Spam, Needs Review and Likely Legitimate.
 - Uses TF-IDF text features and Logistic Regression.
-- Displays classification confidence scores.
-- Provides model-based explanations of influential words.
-- Includes built-in sample spam and legitimate emails.
+- Displays spam and legitimate probability scores.
+- Uses a threshold-based classification system:
+- 70% or higher spam probability: Likely Spam.
+- 50% to below 70%: Needs Review.
+- Below 50%: Likely Legitimate.
+- Provides explainable AI insights showing words associated with spam and legitimate predictions.
+- Includes built-in sample emails for testing.
+
 
 ### 2. Screenshot Email Scanner
 - Upload email screenshots in PNG, JPG and JPEG formats.
@@ -117,21 +123,34 @@ The Email Header Analyzer uses Python's built-in email parsing libraries.
 
 ## 🏗️ Project Architecture
 
+
 ```mermaid
 flowchart TD
     A[User Input] --> B[SpamShield AI]
+
     B --> C[Email Text Classifier]
-    B --> D[Screenshot OCR]
+    B --> D[Screenshot Scanner]
     B --> E[Email Header Analyzer]
-    C --> F[TF-IDF + Logistic Regression]
-    D --> G[Extracted and Editable Text]
+
+    C --> F[TF-IDF Vectorization]
+    D --> G[Tesseract OCR]
     G --> F
-    E --> H[.eml Header Parser]
-    F --> I[Spam / Ham Prediction]
-    H --> J[Header and Authentication Results]
-    I --> K[Analysis Report]
-    J --> K
-```
+
+    F --> H[Logistic Regression Model]
+
+    H --> I{Classification Result}
+
+    I --> J[Likely Spam]
+    I --> K[Needs Review]
+    I --> L[Likely Legitimate]
+
+    E --> M[Header and Authentication Analysis]
+
+    J --> N[Analysis Report]
+    K --> N
+    L --> N
+    M --> N
+
 
 ---
 

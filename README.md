@@ -1,21 +1,29 @@
 
+
 # 🛡️ SpamShield AI
 
 ### Intelligent Spam & Phishing Email Detection System
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Open%20App-brightgreen?style=for-the-badge)](https://spamshield-ai-tanisha.streamlit.app/)
 
-**Try it live:** https://spamshield-ai-tanisha.streamlit.app/
+[![Automated Tests](https://github.com/Tanisha911-maker/SpamShield-AI/actions/workflows/python-tests.yml/badge.svg)](https://github.com/Tanisha911-maker/SpamShield-AI/actions/workflows/python-tests.yml)
 
-SpamShield AI is a machine-learning-powered application designed to identify suspicious emails, detect potential phishing attempts, and help users recognize email-based threats.
+**Live Application:** https://spamshield-ai-tanisha.streamlit.app/
 
-### Explainable Email Screening & URL Risk Analysis
+SpamShield AI is a machine-learning-powered email security application that analyses email content, identifies suspicious patterns and helps users recognize potential spam and phishing threats.
 
-[![SpamShield AI - Automated Tests](https://github.com/Tanisha911-maker/SpamShield-AI/actions/workflows/python-tests.yml/badge.svg)](https://github.com/Tanisha911-maker/SpamShield-AI/actions/workflows/python-tests.yml)
+Built using **Python, Streamlit, Scikit-learn, NLP and Tesseract OCR**, it combines three-outcome email classification, screenshot scanning, URL risk indicators and email-header analysis in one interactive application.
 
-SpamShield AI is an educational email-security application built with **Python, Streamlit, Machine Learning, NLP and Tesseract OCR**.
+**Key capabilities:**
+- Three-outcome email classification.
+- Explainable AI insights.
+- Screenshot-based email scanning using OCR.
+- Suspicious URL analysis.
+- Email header inspection.
+- Scan history and downloadable reports.
 
-It helps analyse suspicious emails through machine-learning classification, screenshot text extraction, URL warning indicators and email-header inspection.
+> **Note:** This is an educational prototype, not a production email-security product. Always independently verify suspicious emails and links.
+
 
 > **Important:** SpamShield AI is an educational prototype, not a production email-security product. A Likely Legitimate result does not guarantee that an email, sender or URL is safe. Always verify suspicious messages independently.
 ---

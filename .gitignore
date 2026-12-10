@@ -45,3 +45,5 @@ spamshield-preview (1).png
 # Temporary documentation files
 SpamShield_AI_gitignore.txt 
 SpamShield-AI (1) (1) 2.pdf
+
+.pytest_cache/
